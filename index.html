@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Field & Factory ERP System</title>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.263.1/lucide.min.css" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+        const { 
+            BarChart3, Users, Package, DollarSign, TrendingUp, TrendingDown,
+            Calendar, Clock, CheckCircle, AlertTriangle, X, Plus, Edit3,
+            Download, Printer, Send, Eye, Filter, Search, RefreshCw,
+            Truck, MapPin, Phone, Mail, FileText, Clipboard, Settings,
+            Bell, User, LogOut, Menu, ChevronDown, Upload, Zap, MessageCircle,
+            Shield, UserCheck, Target, Wrench, Activity, Key
+        } = lucide;
+
+        const FieldFactoryERPAdmin = () => {
+            const [activeTab, setActiveTab] = useState('dashboard');
+            const [selectedDateRange, setSelectedDateRange] = useState('week');
+            const [showInvoiceModal, setShowInvoiceModal] = useState(false);
+            const [showPOModal, setShowPOModal] = useState(false);
+            const [selectedOrder, setSelectedOrder] = useState(null);
+            const [showChallanModal, setShowChallanModal] = useState(false);
+            const [currentUser, setCurrentUser] = useState(null);
+            const [showLogin, setShowLogin] = useState(true);
+
+            // User roles and permissions
+            const userRoles = {
+                admin: {
+                    name: 'System Administrator',
+                    permissions: ['all'],
+                    color: 'bg-red-100 text-red-800',
+                    icon: React.createElement(Shield, { className: "h-4 w-4" }),
+                    tabs: ['dashboard', 'todayOrders', 'orders', 'whatsapp', 'customers', 'inventory', 'delivery', 'reports', 'settings', 'users']
+                },
+                farmManager: {
+                    name: 'Farm Manager', 
+                    permissions: ['production', 'inventory', 'harvest', 'quality'],
+                    color: 'bg-green-100 text-green-800',
+                    icon: React.createElement(Target, { className: "h-4 w-4" }),
+                    tabs: ['dashboard', 'todayOrders', 'inventory', 'production', 'harvest', 'quality']
+                },
+                deliveryManager: {
+                    name: 'Delivery Manager',
+                    permissions: ['delivery', 'logistics', 'routes'],
+                    color: 'bg-blue-100 text-blue-800', 
+                    icon: React.createElement(Truck, { className: "h-4 w-4" }),
+                    tabs: ['dashboard', 'delivery', 'routes', 'vehicles', 'tracking']
+                },
+                productionManager: {
+                    name: 'Production Manager',
+                    permissions: ['production', 'planning', 'scheduling'],
+                    color: 'bg-purple-100 text-purple-800',
+                    icon: React.createElement(Activity, { className: "h-4 w-4" }),
+                    tabs: ['dashboard', 'production', 'planning', 'scheduling', 'reports']
+                },
+                auditor: {
+                    name: 'Quality Auditor',
+                    permissions: ['audit', 'quality', 'compliance', 'reports'],
+                    color: 'bg-orange-100 text-orange-800',
+                    icon: React.createElement(UserCheck, { className: "h-4 w-4" }),
+                    tabs: ['dashboard', 'audit', 'quality', 'compliance', 'reports']
+                }
+            };
+
+            // Sample users
+            const users = [
+                { id: 1, name: 'Admin User', email: 'admin@fieldandfactory.in', role: 'admin', password: 'admin123', lastLogin: '2025-06-18 09:00' },
+                { id: 2, name: 'Ravi Kumar', email: 'ravi@fieldandfactory.in', role: 'farmManager', password: 'farm123', lastLogin: '2025-06-18 08:30' },
+                { id: 3, name: 'Priya Sharma', email: 'priya@fieldandfactory.in', role: 'deliveryManager', password: 'delivery123', lastLogin: '2025-06-18 07:45' },
+                { id: 4, name: 'Suresh Reddy', email: 'suresh@fieldandfactory.in', role: 'productionManager', password: 'production123', lastLogin: '2025-06-18 08:00' },
+                { id: 5, name: 'Kavitha Rao', email: 'kavitha@fieldandfactory.in', role: 'auditor', password: 'audit123', lastLogin: '2025-06-18 09:15' }
+            ];
+
+            // Dashboard stats
+            const dashboardStats = {
+                revenue: { value: 125000, change: 12, trend: 'up' },
+                orders: { value: 156, change: 8, trend: 'up' },
+                customers: { value: 23, change: 3, trend: 'up' },
+                harvest: { value: 350, change: -5, trend: 'down' },
+                todayOrders: { value: 12, change: 3, trend: 'up' },
+                whatsappOrders: { value: 7, change: 2, trend: 'up' },
+                production: { value: 450, change: 8, trend: 'up' },
+                delivery: { value: 95, change: 5, trend: 'up' },
+                quality: { value: 98.5, change: 2, trend: 'up' }
+            };
+
+            // Today's Orders data
+            const todaysOrders = [
+                {
+                    id: 'ORD-2025-001',
+                    customer: 'Hotel Leela',
+                    customerType: 'B2B',
+                    contact: '+91 9985200335',
+                    orderMethod: 'WhatsApp',
+                    orderTime: '07:30 AM',
+                    requiredDeliveryTime: '11:00 AM',
+                    items: [
+                        { product: 'Green Lettuce', quantity: 2000, price: 220, total: 440, harvestStatus: 'completed' },
+                        { product: 'Italian Basil', quantity: 500, price: 600, total: 300, harvestStatus: 'completed' }
+                    ],
+                    subtotal: 740,
+                    tax: 133.2,
+                    total: 873.2,
+                    status: 'harvest-completed',
+                    priority: 'high',
+                    deliveryAddress: 'The Leela Hyderabad, Hi-Tech City',
+                    specialInstructions: 'Extra fresh packaging required for evening service',
+                    challanGenerated: false,
+                    harvestTime: '09:15 AM',
+                    assignedHarvester: 'Ravi Kumar'
+                },
+                {
+                    id: 'ORD-2025-002',
+                    customer: 'Saladicious',
+                    customerType: 'B2B',
+                    contact: '+91 9985200336',
+                    orderMethod: 'Mobile App',
+                    orderTime: '08:15 AM',
+                    requiredDeliveryTime: '01:00 PM',
+                    items: [
+                        { product: 'Curly Kale', quantity: 1000, price: 600, total: 600, harvestStatus: 'in-progress' },
+                        { product: 'Arugula', quantity: 750, price: 600, total: 450, harvestStatus: 'pending' }
+                    ],
+                    subtotal: 1050,
+                    tax: 189,
+                    total: 1239,
+                    status: 'harvesting',
+                    priority: 'medium',
+                    deliveryAddress: 'Saladicious, Banjara Hills',
+                    specialInstructions: 'Separate packaging for kale and arugula',
+                    challanGenerated: false,
+                    harvestTime: 'In Progress',
+                    assignedHarvester: 'Suresh Reddy'
+                },
+                {
+                    id: 'ORD-2025-003',
+                    customer: 'The PARK Hotel',
+                    customerType: 'B2B',
+                    contact: '+91 9985200337',
+                    orderMethod: 'WhatsApp',
+                    orderTime: '06:45 AM',
+                    requiredDeliveryTime: '10:30 AM',
+                    items: [
+                        { product: 'Butterhead Lettuce', quantity: 1500, price: 220, total: 330, harvestStatus: 'completed' },
+                        { product: 'Fresh Parsley', quantity: 300, price: 600, total: 180, harvestStatus: 'completed' }
+                    ],
+                    subtotal: 510,
+                    tax: 91.8,
+                    total: 601.8,
+                    status: 'ready-for-delivery',
+                    priority: 'high',
+                    deliveryAddress: 'The PARK Hyderabad, Somajiguda',
+                    specialInstructions: 'Deliver to kitchen entrance, ask for Chef Ramesh',
+                    challanGenerated: true,
+                    challanNumber: 'DC-2025-003',
+                    harvestTime: '08:30 AM',
+                    assignedHarvester: 'Priya Sharma'
+                }
+            ];
+
+            // WhatsApp Orders data
+            const whatsAppOrders = [
+                {
+                    id: 'WA-001',
+                    customer: 'Hotel Leela',
+                    phone: '+91 9985200335',
+                    message: 'Need 2kg green lettuce + 500g basil for tonight. Urgent!',
+                    timestamp: '07:30 AM',
+                    status: 'converted-to-order',
+                    orderId: 'ORD-2025-001'
+                },
+                {
+                    id: 'WA-002',
+                    customer: 'The PARK Hotel',
+                    phone: '+91 9985200337',
+                    message: 'Regular order: 1.5kg butterhead lettuce, 300g parsley',
+                    timestamp: '06:45 AM',
+                    status: 'converted-to-order',
+                    orderId: 'ORD-2025-003'
+                },
+                {
+                    id: 'WA-003',
+                    customer: 'New Customer',
+                    phone: '+91 9985200340',
+                    message: 'Looking for organic lettuce varieties. What do you have available?',
+                    timestamp: '10:15 AM',
+                    status: 'inquiry',
+                    orderId: null
+                }
+            ];
+
+            const customers = [
+                { name: 'Hotel Leela', type: 'B2B', contact: '+91 9985200335', email: 'orders@theleela.com', totalOrders: 24, totalValue: 45000 },
+                { name: 'Saladicious', type: 'B2B', contact: '+91 9985200336', email: 'procurement@saladicious.com', totalOrders: 18, totalValue: 32000 },
+                { name: 'The PARK', type: 'B2B', contact: '+91 9985200337', email: 'chef@thepark.com', totalOrders: 15, totalValue: 28000 },
+                { name: 'RoastCCX Café', type: 'B2B', contact: '+91 9985200338', email: 'supplies@roastccx.com', totalOrders: 12, totalValue: 20000 },
+                { name: 'Ci Gusta Restaurant', type: 'B2B', contact: '+91 9985200339', email: 'kitchen@cigusta.in', totalOrders: 8, totalValue: 15000 },
+                { name: 'Green Bowl Salads', type: 'B2B', contact: '+91 9985200342', email: 'orders@greenbowl.com', totalOrders: 6, totalValue: 12000 }
+            ];
+
+            const inventory = [
+                { product: 'Green Lettuce', currentStock: 5000, dailyHarvest: 8000, reserved: 2000, available: 3000, price: 220 },
+                { product: 'Red Lettuce', currentStock: 3000, dailyHarvest: 5000, reserved: 1500, available: 1500, price: 220 },
+                { product: 'Italian Basil', currentStock: 800, dailyHarvest: 1200, reserved: 500, available: 300, price: 600 },
+                { product: 'Curly Kale', currentStock: 1500, dailyHarvest: 2000, reserved: 1000, available: 500, price: 600 }
+            ];
+
+            // Login Component
+            const LoginScreen = () => {
+                const [loginData, setLoginData] = useState({ email: '', password: '' });
+                const [error, setError] = useState('');
+
+                const handleLogin = (e) => {
+                    e.preventDefault();
+                    const user = users.find(u => u.email === loginData.email && u.password === loginData.password);
+                    
+                    if (user) {
+                        setCurrentUser(user);
+                        setShowLogin(false);
+                        setError('');
+                        // Set appropriate default tab based on role
+                        if (user.role === 'farmManager') setActiveTab('production');
+                        else if (user.role === 'deliveryManager') setActiveTab('delivery');
+                        else if (user.role === 'productionManager') setActiveTab('planning');
+                        else if (user.role === 'auditor') setActiveTab('audit');
+                        else setActiveTab('dashboard');
+                    } else {
+                        setError('Invalid email or password');
+                    }
+                };
+
+                const quickLogin = (userEmail) => {
+                    const user = users.find(u => u.email === userEmail);
+                    setCurrentUser(user);
+                    setShowLogin(false);
+                    if (user.role === 'farmManager') setActiveTab('production');
+                    else if (user.role === 'deliveryManager') setActiveTab('delivery');
+                    else if (user.role === 'productionManager') setActiveTab('planning');
+                    else if (user.role === 'auditor') setActiveTab('audit');
+                    else setActiveTab('dashboard');
+                };
+
+                return React.createElement('div', { className: "min-h-screen bg-gray-100 flex items-center justify-center" },
+                    React.createElement('div', { className: "bg-white p-8 rounded-lg shadow-md w-full max-w-md" },
+                        React.createElement('div', { className: "text-center mb-8" },
+                            React.createElement('h1', { className: "text-3xl font-bold text-green-600" }, "Field & Factory"),
+                            React.createElement('p', { className: "text-gray-600" }, "Hydroponic Farm ERP System")
+                        ),
+                        React.createElement('form', { onSubmit: handleLogin, className: "space-y-4" },
+                            React.createElement('div', null,
+                                React.createElement('label', { className: "block text-sm font-medium text-gray-700 mb-1" }, "Email"),
+                                React.createElement('input', {
+                                    type: "email",
+                                    value: loginData.email,
+                                    onChange: (e) => setLoginData({...loginData, email: e.target.value}),
+                                    className: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500",
+                                    placeholder: "Enter your email",
+                                    required: true
+                                })
+                            ),
+                            React.createElement('div', null,
+                                React.createElement('label', { className: "block text-sm font-medium text-gray-700 mb-1" }, "Password"),
+                                React.createElement('input', {
+                                    type: "password",
+                                    value: loginData.password,
+                                    onChange: (e) => setLoginData({...loginData, password: e.target.value}),
+                                    className: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500",
+                                    placeholder: "Enter your password",
+                                    required: true
+                                })
+                            ),
+                            error && React.createElement('div', { className: "text-red-600 text-sm" }, error),
+                            React.createElement('button', {
+                                type: "submit",
+                                className: "w-full bg-green-600 text-white py-2 rounded-lg hover:bg-green-700"
+                            }, "Login")
+                        ),
+                        React.createElement('div', { className: "mt-8" },
+                            React.createElement('p', { className: "text-sm text-gray-600 mb-4" }, "Demo Login (Click to login):"),
+                            React.createElement('div', { className: "space-y-2" },
+                                users.map(user => 
+                                    React.createElement('button', {
+                                        key: user.id,
+                                        onClick: () => quickLogin(user.email),
+                                        className: "w-full p-3 text-left border rounded-lg hover:bg-gray-50 flex items-center justify-between"
+                                    },
+                                        React.createElement('div', null,
+                                            React.createElement('div', { className: "font-medium" }, user.name),
+                                            React.createElement('div', { className: "text-sm text-gray-500" }, userRoles[user.role].name)
+                                        ),
+                                        React.createElement('span', { className: 'px-2 py-1 rounded-full text-xs ' + userRoles[user.role].color },
+                                            userRoles[user.role].icon
+                                        )
+                                    )
+                                )
+                            )
+                        )
+                    )
+                );
+            };
+
+            // Check if current user has permission for tab
+            const hasPermission = (tabId) => {
+                if (!currentUser) return false;
+                const userRole = userRoles[currentUser.role];
+                return userRole.permissions.includes('all') || userRole.tabs.includes(tabId);
+            };
+
+            // Header Component
+            const AdminHeader = () => React.createElement('header', { className: "bg-white shadow-sm border-b px-6 py-4" },
+                React.createElement('div', { className: "flex items-center justify-between" },
+                    React.createElement('div', { className: "flex items-center" },
+                        React.createElement('h1', { className: "text-2xl font-bold text-gray-800" }, "Field & Factory ERP"),
+                        React.createElement('span', { className: 'ml-4 px-3 py-1 rounded-full text-sm ' + userRoles[currentUser?.role]?.color },
+                            userRoles[currentUser?.role]?.icon,
+                            React.createElement('span', { className: "ml-1" }, userRoles[currentUser?.role]?.name)
+                        )
+                    ),
+                    React.createElement('div', { className: "flex items-center space-x-4" },
+                        React.createElement('button', { className: "relative p-2 text-gray-600 hover:text-gray-900" },
+                            React.createElement(Bell, { className: "h-6 w-6" }),
+                            React.createElement('span', { className: "absolute top-0 right-0 h-3 w-3 bg-red-500 rounded-full" })
+                        ),
+                        React.createElement('div', { className: "flex items-center space-x-2" },
+                            React.createElement('div', { className: "w-8 h-8 bg-green-600 rounded-full flex items-center justify-center" },
+                                React.createElement(User, { className: "h-5 w-5 text-white" })
+                            ),
+                            React.createElement('div', { className: "text-left" },
+                                React.createElement('div', { className: "text-sm font-medium text-gray-700" }, currentUser?.name),
+                                React.createElement('div', { className: "text-xs text-gray-500" }, currentUser?.email)
+                            ),
+                            React.createElement('button', { 
+                                onClick: () => {setShowLogin(true); setCurrentUser(null);},
+                                className: "p-2 text-gray-600 hover:text-gray-900"
+                            }, React.createElement(LogOut, { className: "h-5 w-5" }))
+                        )
+                    )
+                )
+            );
+
+            // Sidebar Navigation
+            const Sidebar = () => {
+                const getTabsForUser = () => {
+                    const userRole = userRoles[currentUser?.role];
+                    if (!userRole) return [];
+
+                    const tabConfig = {
+                        dashboard: { label: 'Dashboard', icon: React.createElement(BarChart3, { className: "h-5 w-5" }) },
+                        todayOrders: { label: "Today's Orders", icon: React.createElement(Clock, { className: "h-5 w-5" }) },
+                        orders: { label: 'All Orders', icon: React.createElement(Package, { className: "h-5 w-5" }) },
+                        whatsapp: { label: 'WhatsApp Orders', icon: React.createElement(MessageCircle, { className: "h-5 w-5" }) },
+                        customers: { label: 'Customers', icon: React.createElement(Users, { className: "h-5 w-5" }) },
+                        inventory: { label: 'Inventory', icon: React.createElement(Clipboard, { className: "h-5 w-5" }) },
+                        delivery: { label: 'Delivery', icon: React.createElement(Truck, { className: "h-5 w-5" }) },
+                        reports: { label: 'Reports', icon: React.createElement(TrendingUp, { className: "h-5 w-5" }) },
+                        settings: { label: 'Settings', icon: React.createElement(Settings, { className: "h-5 w-5" }) },
+                        production: { label: 'Production', icon: React.createElement(Target, { className: "h-5 w-5" }) },
+                        harvest: { label: 'Harvest', icon: React.createElement(Package, { className: "h-5 w-5" }) },
+                        quality: { label: 'Quality Control', icon: React.createElement(CheckCircle, { className: "h-5 w-5" }) },
+                        routes: { label: 'Routes', icon: React.createElement(MapPin, { className: "h-5 w-5" }) },
+                        vehicles: { label: 'Vehicles', icon: React.createElement(Truck, { className: "h-5 w-5" }) },
+                        tracking: { label: 'Live Tracking', icon: React.createElement(Activity, { className: "h-5 w-5" }) },
+                        planning: { label: 'Production Planning', icon: React.createElement(Calendar, { className: "h-5 w-5" }) },
+                        scheduling: { label: 'Scheduling', icon: React.createElement(Clock, { className: "h-5 w-5" }) },
+                        audit: { label: 'Audit Reports', icon: React.createElement(UserCheck, { className: "h-5 w-5" }) },
+                        compliance: { label: 'Compliance', icon: React.createElement(Shield, { className: "h-5 w-5" }) },
+                        users: { label: 'User Management', icon: React.createElement(Users, { className: "h-5 w-5" }) }
+                    };
+
+                    return userRole.tabs.map(tabId => ({
+                        id: tabId,
+                        ...tabConfig[tabId]
+                    })).filter(tab => tab.label);
+                };
+
+                return React.createElement('aside', { className: "w-64 bg-gray-800 text-white min-h-screen" },
+                    React.createElement('div', { className: "p-6" },
+                        React.createElement('h2', { className: "text-xl font-bold" }, "ERP System"),
+                        React.createElement('p', { className: "text-sm text-gray-400" }, userRoles[currentUser?.role]?.name)
+                    ),
+                    React.createElement('nav', { className: "mt-6" },
+                        getTabsForUser().map(item => 
+                            React.createElement('button', {
+                                key: item.id,
+                                onClick: () => setActiveTab(item.id),
+                                className: 'w-full flex items-center px-6 py-3 text-left hover:bg-gray-700 ' + 
+                                    (activeTab === item.id ? 'bg-gray-700 border-r-4 border-green-500' : '')
+                            },
+                                item.icon,
+                                React.createElement('span', { className: "ml-3" }, item.label)
+                            )
+                        )
+                    )
+                );
+            };
+
+            // Dashboard Tab
+            const DashboardTab = () => {
+                return React.createElement('div', { className: "space-y-6" },
+                    React.createElement('div', { className: "flex items-center justify-between" },
+                        React.createElement('h2', { className: "text-2xl font-bold text-gray-800" }, "Dashboard Overview"),
+                        React.createElement('div', { className: "flex items-center space-x-4" },
+                            React.createElement('select', { 
+                                value: selectedDateRange,
+                                onChange: (e) => setSelectedDateRange(e.target.value),
+                                className: "border border-gray-300 rounded-lg px-3 py-2"
+                            },
+                                React.createElement('option', { value: "week" }, "This Week"),
+                                React.createElement('option', { value: "month" }, "This Month"),
+                                React.createElement('option', { value: "quarter" }, "This Quarter")
+                            ),
+                            React.createElement('button', { className: "bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700" },
+                                React.createElement(RefreshCw, { className: "h-4 w-4" })
+                            )
+                        )
+                    ),
+                    React.createElement('div', { className: "grid grid-cols-1 md:grid-cols-6 gap-6" },
+                        React.createElement('div', { className: "bg-white p-6 rounded-lg shadow-md" },
+                            React.createElement('div', { className: "flex items-center justify-between" },
+                                React.createElement('div', null,
+                                    React.createElement('p', { className: "text-sm text-gray-600" }, "Total Revenue"),
+                                    React.createElement('p', { className: "text-2xl font-bold text-gray-800" }, "₹" + dashboardStats.revenue.value.toLocaleString())
+                                ),
+                                React.createElement(DollarSign, { className: "h-8 w-8 text-green-600" })
+                            ),
+                            React.createElement('div', { className: 'flex items-center mt-2 ' + (dashboardStats.revenue.trend === 'up' ? 'text-green-600' : 'text-red-600') },
+                                dashboardStats.revenue.trend === 'up' ? React.createElement(TrendingUp, { className: "h-4 w-4" }) : React.createElement(TrendingDown, { className: "h-4 w-4" }),
+                                React.createElement('span', { className: "ml-1 text-sm" }, dashboardStats.revenue.change + "% vs last period")
+                            )
+                        ),
+                        React.createElement('div', { className: "bg-white p-6 rounded-lg shadow-md" },
+                            React.createElement('div', { className: "flex items-center justify-between" },
+                                React.createElement('div', null,
+                                    React.createElement('p', { className: "text-sm text-gray-600" }, "Total Orders"),
+                                    React.createElement('p', { className: "text-2xl font-bold text-gray-800" }, dashboardStats.orders.value)
+                                ),
+                                React.createElement(Package, { className: "h-8 w-8 text-blue-600" })
+                            ),
+                            React.createElement('div', { className: "flex items-center mt-2 text-green-600" },
+                                React.createElement(TrendingUp, { className: "h-4 w-4" }),
+                                React.createElement('span', { className: "ml-1 text-sm" }, dashboardStats.orders.change + "% vs last period")
+                            )
+                        ),
+                        React.createElement('div', { className: "bg-white p-6 rounded-lg shadow-md" },
+                            React.createElement('div', { className: "flex items-center justify-between" },
+                                React.createElement('div', null,
+                                    React.createElement('p', { className: "text-sm text-gray-600" }, "Today's Orders"),
+                                    React.createElement('p', { className: "text-2xl font-bold text-gray-800" }, dashboardStats.todayOrders.value)
+                                ),
+                                React.createElement(Clock, { className: "h-8 w-8 text-orange-600" })
+                            )
+                        ),
+                        React.createElement('div', { className: "bg-white p-6 rounded-lg shadow-md" },
+                            React.createElement('div', { className: "flex items-center justify-between" },
+                                React.createElement('div', null,
+                                    React.createElement('p', { className: "text-sm text-gray-600" }, "WhatsApp Orders"),
+                                    React.createElement('p', { className: "text-2xl font-bold text-gray-800" }, dashboardStats.whatsappOrders.value)
+                                ),
+                                React.createElement(MessageCircle, { className: "h-8 w-8 text-green-600" })
+                            )
+                        ),
+                        React.createElement('div', { className: "bg-white p-6 rounded-lg shadow-md" },
+                            React.createElement('div', { className: "flex items-center justify-between" },
+                                React.createElement('div', null,
+                                    React.createElement('p', { className: "text-sm text-gray-600" }, "Active Customers"),
+                                    React.createElement('p', { className: "text-2xl font-bold text-gray-800" }, dashboardStats.customers.value)
+                                ),
+                                React.createElement(Users, { className: "h-8 w-8 text-purple-600" })
+                            )
+                        ),
+                        React.createElement('div', { className: "bg-white p-6 rounded-lg shadow-md" },
+                            React.createElement('div', { className: "flex items-center justify-between" },
+                                React.createElement('div', null,
+                                    React.createElement('p', { className: "text-sm text-gray-600" }, "Daily Harvest (kg)"),
+                                    React.createElement('p', { className: "text-2xl font-bold text-gray-800" }, dashboardStats.harvest.value)
+                                ),
+                                React.createElement(Package, { className: "h-8 w-8 text-orange-600" })
+                            )
+                        )
+                    ),
+                    React.createElement('div', { className: "grid grid-cols-1 lg:grid-cols-3 gap-6" },
+                        React.createElement('div', { className: "bg-white rounded-lg shadow-md" },
+                            React.createElement('div', { className: "p-6 border-b" },
+                                React.createElement('h3', { className: "text-lg font-semibold" }, "Today's Orders")
+                            ),
+                            React.createElement('div', { className: "divide-y max-h-80 overflow-y-auto" },
+                                todaysOrders.slice(0, 5).map(order => 
+                                    React.createElement('div', { key: order.id, className: "p-4 hover:bg-gray-50" },
+                                        React.createElement('div', { className: "flex justify-between items-start" },
+                                            React.createElement('div', null,
+                                                React.createElement('p', { className: "font-medium" }, order.id),
+                                                React.createElement('p', { className: "text-sm text-gray-600" }, order.customer),
+                                                React.createElement('p', { className: "text-xs text-gray-500" }, order.orderTime + " via " + order.orderMethod)
+                                            ),
+                                            React.createElement('span', { className: 'px-2 py-1 rounded-full text-xs ' + 
+                                                (order.status === 'harvest-completed' ? 'bg-blue-100 text-blue-800' :
+                                                order.status === 'harvesting' ? 'bg-yellow-100 text-yellow-800' :
+                                                order.status === 'ready-for-delivery' ? 'bg-green-100 text-green-800' :
+                                                'bg-gray-100 text-gray-800') },
+                                                order.status.replace('-', ' ')
+                                            )
+                                        ),
+                                        React.createElement('div', { className: "flex justify-between items-center mt-2" },
+                                            React.createElement('span', { className: "text-sm text-gray-500" }, "Delivery: " + order.requiredDeliveryTime),
+                                            React.createElement('span', { className: "font-medium text-green-600" }, "₹" + order.total)
+                                        )
+                                    )
+                                )
+                            )
+                        ),
+                        React.createElement('div', { className: "bg-white rounded-lg shadow-md" },
+                            React.createElement('div', { className: "p-6 border-b flex items-center justify-between" },
+                                React.createElement('h3', { className: "text-lg font-semibold" }, "WhatsApp Orders"),
+                                React.createElement(MessageCircle, { className: "h-5 w-5 text-green-600" })
+                            ),
+                            React.createElement('div', { className: "divide-y max-h-80 overflow-y-auto" },
+                                whatsAppOrders.map(order => 
+                                    React.createElement('div', { key: order.id, className: "p-4 hover:bg-gray-50" },
+                                        React.createElement('div', { className: "flex justify-between items-start mb-2" },
+                                            React.createElement('div', null,
+                                                React.createElement('p', { className: "font-medium" }, order.customer),
+                                                React.createElement('p', { className: "text-sm text-gray-600" }, order.phone)
+                                            ),
+                                            React.createElement('span', { className: 'px-2 py-1 rounded-full text-xs ' + 
+                                                (order.status === 'converted-to-order' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800') },
+                                                order.status.replace('-', ' ')
+                                            )
+                                        ),
+                                        React.createElement('p', { className: "text-sm text-gray-700 mb-2" }, '"' + order.message + '"'),
+                                        React.createElement('div', { className: "flex justify-between items-center" },
+                                            React.createElement('span', { className: "text-xs text-gray-500" }, order.timestamp),
+                                            order.orderId && React.createElement('span', { className: "text-xs text-blue-600" }, "→ " + order.orderId)
+                                        )
+                                    )
+                                )
+                            )
+                        ),
+                        React.createElement('div', { className: "bg-white rounded-lg shadow-md" },
+                            React.createElement('div', { className: "p-6 border-b" },
+                                React.createElement('h3', { className: "text-lg font-semibold" }, "Quick Actions")
+                            ),
+                            React.createElement('div', { className: "p-6 space-y-4" },
+                                React.createElement('button', { 
+                                    onClick: () => setShowPOModal(true),
+                                    className: "w-full bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 flex items-center justify-center"
+                                },
+                                    React.createElement(Plus, { className: "h-5 w-5 mr-2" }),
+                                    "Generate Purchase Order"
+                                ),
+                                React.createElement('button', { 
+                                    onClick: () => setShowInvoiceModal(true),
+                                    className: "w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 flex items-center justify-center"
+                                },
+                                    React.createElement(FileText, { className: "h-5 w-5 mr-2" }),
+                                    "Create Invoice"
+                                ),
+                                React.createElement('button', { 
+                                    onClick: () => setActiveTab('todayOrders'),
+                                    className: "w-full bg-orange-600 text-white py-3 rounded-lg hover:bg-orange-700 flex items-center justify-center"
+                                },
+                                    React.createElement(Clock, { className: "h-5 w-5 mr-2" }),
+                                    "View Today's Orders"
+                                ),
+                                React.createElement('button', { className: "w-full bg-purple-600 text-white py-3 rounded-lg hover:bg-purple-700 flex items-center justify-center" },
+                                    React.createElement(Download, { className: "h-5 w-5 mr-2" }),
+                                    "Export Reports"
+                                )
+                            )
+                        )
+                    )
+                );
+            };
+
+            // Simple tab content for other tabs
+            const SimpleTab = ({ title, description }) => 
+                React.createElement('div', { className: "bg-white rounded-lg shadow-md p-8 text-center" },
+                    React.createElement('h2', { className: "text-2xl font-bold text-gray-800 mb-4" }, title),
+                    React.createElement('p', { className: "text-gray-600" }, description || "This feature is under development and will be available soon.")
+                );
+
+            // Main Content Renderer
+            const renderContent = () => {
+                switch (activeTab) {
+                    case 'dashboard': 
+                        return React.createElement(DashboardTab);
+                    case 'todayOrders': 
+                        return React.createElement(SimpleTab, { title: "Today's Orders", description: "View and manage today's orders" });
+                    case 'orders': 
+                        return React.createElement(SimpleTab, { title: "All Orders", description: "Complete order management system" });
+                    case 'whatsapp': 
+                        return React.createElement(SimpleTab, { title: "WhatsApp Orders", description: "Manage WhatsApp-based orders" });
+                    case 'customers': 
+                        return React.createElement(SimpleTab, { title: "Customer Management", description: "Manage customer relationships" });
+                    case 'inventory': 
+                        return React.createElement(SimpleTab, { title: "Inventory Management", description: "Track and manage inventory" });
+                    case 'delivery': 
+                        return React.createElement(SimpleTab, { title: "Delivery Management", description: "Manage deliveries and logistics" });
+                    case 'reports': 
+                        return React.createElement(SimpleTab, { title: "Reports & Analytics", description: "Business intelligence and reporting" });
+                    case 'settings': 
+                        return React.createElement(SimpleTab, { title: "System Settings", description: "Configure system preferences" });
+                    case 'production':
+                        return React.createElement(SimpleTab, { title: "Production Management", description: "Manage farm production activities" });
+                    case 'harvest':
+                        return React.createElement(SimpleTab, { title: "Harvest Management", description: "Track harvest schedules and activities" });
+                    case 'quality':
+                        return React.createElement(SimpleTab, { title: "Quality Control", description: "Quality assurance and testing" });
+                    case 'routes':
+                        return React.createElement(SimpleTab, { title: "Delivery Routes", description: "Optimize delivery routes" });
+                    case 'vehicles':
+                        return React.createElement(SimpleTab, { title: "Fleet Management", description: "Manage delivery vehicles" });
+                    case 'tracking':
+                        return React.createElement(SimpleTab, { title: "Live Tracking", description: "Real-time delivery tracking" });
+                    case 'planning':
+                        return React.createElement(SimpleTab, { title: "Production Planning", description: "Plan production activities" });
+                    case 'scheduling':
+                        return React.createElement(SimpleTab, { title: "Scheduling", description: "Schedule farm operations" });
+                    case 'audit':
+                        return React.createElement(SimpleTab, { title: "Audit Reports", description: "Quality and compliance audits" });
+                    case 'compliance':
+                        return React.createElement(SimpleTab, { title: "Compliance Management", description: "Regulatory compliance tracking" });
+                    case 'users':
+                        return React.createElement(SimpleTab, { title: "User Management", description: "Manage system users and permissions" });
+                    default: 
+                        return React.createElement(DashboardTab);
+                }
+            };
+
+            // Show login screen if no user is logged in
+            if (showLogin || !currentUser) {
+                return React.createElement(LoginScreen);
+            }
+
+            return React.createElement('div', { className: "flex h-screen bg-gray-100" },
+                React.createElement(Sidebar),
+                React.createElement('div', { className: "flex-1 flex flex-col overflow-hidden" },
+                    React.createElement(AdminHeader),
+                    React.createElement('main', { className: "flex-1 overflow-x-hidden overflow-y-auto p-6" },
+                        renderContent()
+                    )
+                )
+            );
+        };
+
+        // Render the app
+        ReactDOM.render(React.createElement(FieldFactoryERPAdmin), document.getElementById('root'));
+    </script>
+</body>
+</html>
