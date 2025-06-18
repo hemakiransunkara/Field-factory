@@ -1,0 +1,63 @@
+Create a complete Responsive Ecommerce & ERP application for both mobile and Web for "Field & Factory" Lettuce produce for daily harvest of 50 kgs with minimum order starting from 250 Gms. with logins, P2p, O2C, SCM, along with whatsapp ordering and chatbot integration with total budgetting. Along with this can u create a mobile app for customers to seamlessly login and order the products? Please complete automated purchase orders, delivery challans, Invoices, receipts, last week order history, recurring orders,  also add payment options,  with track and trace functionality, integration with current receipe options and other features that are good to have for this product. '
+
+Along with this create a infographic of hydrophonic Farming from sapling, growing, nurshing, maintaining, harvesting, packing, delivering and also create portifolio, add AI features for chatbot integration, AI enabled alerts for production as well as clients. Also create a one pager of marketing content and portfolio
+
+And while creating it create UI rich interface with all the HD images of each produce and follow green and white theme. 
+
+The lettuce produce: 
+
+🍃 Leafy Lettuce - Rs. 220
+
+Green, 
+
+Red, 
+
+Butterhead,
+
+Iceberg, 
+
+Romaine
+
+🥬 Leafy Greens 
+
+Bokchoy - 220, 
+
+Curly Kale - 600,
+
+Spinach - 150, 
+
+Arugula - 600
+
+🌿 Aromatic Herbs
+
+Italian Basil - 600, 
+
+Parsley - 600
+
+🥒 Crunchy Additions
+
+Celery - 600, 
+
+English Cucumber - 80
+
+please add customer list:
+
+RoastCCX
+
+Roast 24/7
+
+Roast Raheja
+
+Ci Gusta
+
+Churrolto
+
+The PARK
+
+Hotel Leela
+
+Saladicious
+
+Kamy Cafe
+
+Concu (All branches)

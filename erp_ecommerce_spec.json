@@ -1,0 +1,92 @@
+{
+    "project_name": "Field & Factory ERP and eCommerce System",
+    "description": "A complete ERP and eCommerce system for Field & Factory hydroponic lettuce produce, including modules for mobile and web, customer login, P2P, O2C, SCM, WhatsApp ordering, chatbot integration, automated purchase orders, delivery challans, invoices, receipts, order history, recurring orders, payment options, track and trace, recipe integration, and customer list management.",
+    "modules": {
+        "eCommerce": {
+            "platforms": [
+                "Web",
+                "Mobile"
+            ],
+            "features": [
+                "Customer Login",
+                "Product Catalog",
+                "Order Placement",
+                "Payment Options",
+                "Order History",
+                "Recurring Orders",
+                "Track and Trace",
+                "WhatsApp Ordering",
+                "Chatbot Integration"
+            ]
+        },
+        "ERP": {
+            "modules": [
+                "P2P (Procure to Pay)",
+                "O2C (Order to Cash)",
+                "SCM (Supply Chain Management)",
+                "Automated Purchase Orders",
+                "Delivery Challans",
+                "Invoices",
+                "Receipts",
+                "Order History",
+                "Recurring Orders",
+                "Track and Trace",
+                "Recipe Integration",
+                "Customer List Management"
+            ]
+        }
+    },
+    "produce": {
+        "lettuce": [
+            {
+                "name": "Leafy Lettuce",
+                "price_per_kg": 220,
+                "varieties": [
+                    "Green",
+                    "Red",
+                    "Butterhead",
+                    "Iceberg",
+                    "Romaine"
+                ]
+            },
+            {
+                "name": "Leafy Greens",
+                "price_per_kg": 220,
+                "varieties": [
+                    "Bokchoy",
+                    "Curly Kale",
+                    "Spinach",
+                    "Arugula"
+                ]
+            },
+            {
+                "name": "Aromatic Herbs",
+                "price_per_kg": 600,
+                "varieties": [
+                    "Italian Basil",
+                    "Parsley"
+                ]
+            },
+            {
+                "name": "Crunchy Additions",
+                "price_per_kg": 600,
+                "varieties": [
+                    "Celery",
+                    "English Cucumber"
+                ]
+            }
+        ]
+    },
+    "customers": [
+        "RoastCCX",
+        "Roast 24/7",
+        "Roast Raheja",
+        "Ci Gusta",
+        "Churrolto",
+        "The PARK",
+        "Hotel Leela",
+        "Saladicious",
+        "Kamy Cafe",
+        "Concu (All branches)"
+    ]
+}
