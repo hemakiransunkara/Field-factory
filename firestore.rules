@@ -1,0 +1,161 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function getUserRole() {
+      return request.auth.token.role;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && getUserRole() == 'admin';
+    }
+
+    function isFarmManagerOrAdmin() {
+      return isAuthenticated() && getUserRole() in ['admin', 'farmManager'];
+    }
+
+    function isDeliveryManagerOrAdmin() {
+      return isAuthenticated() && getUserRole() in ['admin', 'deliveryManager'];
+    }
+
+    function isProductionManagerOrAdmin() {
+      return isAuthenticated() && getUserRole() in ['admin', 'productionManager'];
+    }
+
+    function isAuditorOrAdmin() {
+      return isAuthenticated() && getUserRole() in ['admin', 'auditor'];
+    }
+
+    // Users collection - only admins can manage users
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow create: if isAdmin();
+      allow update: if isAdmin() || request.auth.uid == userId;
+      allow delete: if isAdmin();
+    }
+
+    // Orders collection
+    match /orders/{orderId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update: if isFarmManagerOrAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Today's orders collection
+    match /todayOrders/{orderId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update: if isFarmManagerOrAdmin();
+      allow delete: if isFarmManagerOrAdmin();
+    }
+
+    // WhatsApp orders collection
+    match /whatsappOrders/{orderId} {
+      allow read: if isAuthenticated();
+      allow create: if true; // Allow creation from WhatsApp webhook
+      allow update: if isFarmManagerOrAdmin();
+      allow delete: if isFarmManagerOrAdmin();
+    }
+
+    // Customers collection
+    match /customers/{customerId} {
+      allow read: if isAuthenticated();
+      allow create: if isFarmManagerOrAdmin();
+      allow update: if isFarmManagerOrAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Inventory collection
+    match /inventory/{inventoryId} {
+      allow read: if isAuthenticated();
+      allow create: if isFarmManagerOrAdmin();
+      allow update: if isFarmManagerOrAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Production collection
+    match /production/{productionId} {
+      allow read: if isAuthenticated();
+      allow create: if isProductionManagerOrAdmin();
+      allow update: if isProductionManagerOrAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Delivery collection
+    match /deliveries/{deliveryId} {
+      allow read: if isAuthenticated();
+      allow create: if isDeliveryManagerOrAdmin();
+      allow update: if isDeliveryManagerOrAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Invoices collection
+    match /invoices/{invoiceId} {
+      allow read: if isAuthenticated();
+      allow create: if isFarmManagerOrAdmin();
+      allow update: if isFarmManagerOrAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Purchase Orders collection
+    match /purchaseOrders/{poId} {
+      allow read: if isAuthenticated();
+      allow create: if isFarmManagerOrAdmin();
+      allow update: if isFarmManagerOrAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Delivery Challans collection
+    match /deliveryChallans/{challanId} {
+      allow read: if isAuthenticated();
+      allow create: if isDeliveryManagerOrAdmin();
+      allow update: if isDeliveryManagerOrAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Quality Control / Audit collection
+    match /qualityControl/{qcId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuditorOrAdmin();
+      allow update: if isAuditorOrAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Reports collection (read-only for most, write for admins)
+    match /reports/{reportId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // Settings collection (admin only)
+    match /settings/{settingId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // Analytics collection (for tracking)
+    match /analytics/{analyticsId} {
+      allow read: if isAdmin();
+      allow write: if isAuthenticated();
+    }
+
+    // Notifications collection
+    match /notifications/{notificationId} {
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+
+    // Default deny all other collections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
